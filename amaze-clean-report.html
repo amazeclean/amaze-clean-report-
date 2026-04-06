@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Amaze Clean — Post-Clean Report</title>
+<style>
+  :root {
+    --teal: #0F6E56;
+    --teal-light: #E1F5EE;
+    --teal-mid: #1D9E75;
+    --amber: #BA7517;
+    --amber-light: #FAEEDA;
+    --red: #A32D2D;
+    --red-light: #FCEBEB;
+    --green: #3B6D11;
+    --green-light: #EAF3DE;
+    --blue: #185FA5;
+    --blue-light: #E6F1FB;
+    --gray-50: #F7F6F3;
+    --gray-100: #EEEDE9;
+    --gray-200: #D3D1C7;
+    --gray-400: #888780;
+    --gray-600: #5F5E5A;
+    --gray-900: #1C1C1A;
+    --white: #FFFFFF;
+    --radius: 12px;
+    --radius-sm: 8px;
+    --radius-pill: 999px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html { font-size: 16px; }
+  body {
+    font-family: -apple-system, 'SF Pro Text', 'Helvetica Neue', sans-serif;
+    background: var(--gray-50);
+    color: var(--gray-900);
+    line-height: 1.5;
+    padding-bottom: 32px;
+  }
+  header {
+    background: var(--teal);
+    color: white;
+    padding: 20px 16px 16px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  header .logo { font-size: 11px; letter-spacing: 0.12em; opacity: 0.75; text-transform: uppercase; margin-bottom: 2px; }
+  header h1 { font-size: 19px; font-weight: 600; letter-spacing: -0.02em; }
+  .progress-bar { height: 3px; background: rgba(255,255,255,0.2); margin-top: 12px; border-radius: 2px; overflow: hidden; }
+  .progress-fill { height: 100%; background: white; border-radius: 2px; width: 0%; transition: width 0.4s ease; }
+
+  .sections-nav { display: flex; gap: 6px; padding: 12px 16px; overflow-x: auto; scrollbar-width: none; background: white; border-bottom: 1px solid var(--gray-100); }
+  .sections-nav::-webkit-scrollbar { display: none; }
+  .nav-pill { white-space: nowrap; font-size: 12px; padding: 5px 12px; border-radius: var(--radius-pill); border: 1px solid var(--gray-200); background: var(--gray-50); color: var(--gray-600); cursor: pointer; font-weight: 500; transition: all 0.15s; }
+  .nav-pill.active { background: var(--teal); color: white; border-color: var(--teal); }
+
+  .content { padding: 16px; max-width: 600px; margin: 0 auto; }
+  .section-block { display: none; }
+  .section-block.active { display: block; }
+
+  .card { background: white; border-radius: var(--radius); border: 1px solid var(--gray-100); padding: 16px; margin-bottom: 12px; }
+  .card-title { font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gray-400); margin-bottom: 14px; }
+
+  .field { margin-bottom: 12px; }
+  .field:last-child { margin-bottom: 0; }
+  .field label { display: block; font-size: 12px; color: var(--gray-600); margin-bottom: 4px; font-weight: 500; }
+  .field input[type=text],
+  .field input[type=date],
+  .field input[type=time],
+  .field input[type=email],
+  .field textarea,
+  .field select {
+    width: 100%; padding: 10px 12px; font-size: 15px;
+    border: 1px solid var(--gray-200); border-radius: var(--radius-sm);
+    background: var(--gray-50); color: var(--gray-900);
+    font-family: inherit; appearance: none; -webkit-appearance: none;
+  }
+  .field textarea { min-height: 80px; resize: vertical; line-height: 1.5; }
+  .field input:focus, .field textarea:focus, .field select:focus { outline: none; border-color: var(--teal-mid); background: white; }
+  .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .field-row.three { grid-template-columns: 1fr 1fr 1fr; }
+
+  .status-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+  .s-pill { padding: 6px 13px; font-size: 13px; border-radius: var(--radius-pill); border: 1px solid var(--gray-200); background: white; color: var(--gray-600); cursor: pointer; font-weight: 500; font-family: inherit; transition: all 0.15s; }
+  .s-pill.good { background: var(--green-light); color: var(--green); border-color: #C0DD97; }
+  .s-pill.fair { background: var(--amber-light); color: var(--amber); border-color: #FAC775; }
+  .s-pill.poor { background: var(--red-light); color: var(--red); border-color: #F7C1C1; }
+  .s-pill.na { background: var(--gray-100); color: var(--gray-600); border-color: var(--gray-200); }
+
+  .room-item { padding: 14px 0; border-bottom: 1px solid var(--gray-100); }
+  .room-item:last-child { border-bottom: none; }
+  .room-label { font-size: 14px; font-weight: 600; margin-bottom: 8px; }
+  .room-note { margin-top: 8px; width: 100%; padding: 8px 10px; font-size: 13px; border: 1px solid var(--gray-200); border-radius: var(--radius-sm); background: var(--gray-50); color: var(--gray-900); font-family: inherit; min-height: 60px; resize: vertical; }
+  .room-note:focus { outline: none; border-color: var(--teal-mid); }
+
+  .cons-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .cons-item { padding: 10px; border: 1px solid var(--gray-100); border-radius: var(--radius-sm); background: var(--gray-50); }
+  .cons-item label { font-size: 12px; color: var(--gray-600); font-weight: 500; margin-bottom: 6px; display: block; }
+  .cons-item select { width: 100%; font-size: 13px; padding: 6px 8px; border: 1px solid var(--gray-200); border-radius: 6px; background: white; color: var(--gray-900); font-family: inherit; appearance: none; -webkit-appearance: none; }
+
+  .damage-item { padding: 12px; border: 1px solid var(--gray-100); border-radius: var(--radius-sm); background: var(--gray-50); margin-bottom: 8px; position: relative; }
+  .damage-item .remove-x { position: absolute; top: 10px; right: 10px; background: none; border: none; color: var(--gray-400); font-size: 18px; cursor: pointer; padding: 0; line-height: 1; }
+  .damage-item .field { margin-bottom: 8px; }
+
+  .photo-zone { border: 2px dashed var(--gray-200); border-radius: var(--radius-sm); padding: 20px; text-align: center; cursor: pointer; background: var(--gray-50); transition: border-color 0.2s; }
+  .photo-zone:active { border-color: var(--teal-mid); }
+  .photo-zone .icon { font-size: 28px; margin-bottom: 6px; }
+  .photo-zone p { font-size: 13px; color: var(--gray-600); }
+  .photo-zone p span { color: var(--teal); font-weight: 500; }
+  .photo-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+  .photo-thumb { position: relative; aspect-ratio: 1; border-radius: var(--radius-sm); overflow: hidden; background: var(--gray-100); }
+  .photo-thumb img { width: 100%; height: 100%; object-fit: cover; }
+  .photo-thumb .del-photo { position: absolute; top: 4px; right: 4px; background: rgba(0,0,0,0.55); color: white; border: none; border-radius: 50%; width: 22px; height: 22px; font-size: 13px; cursor: pointer; display: flex; align-items: center; justify-content: center; line-height: 1; }
+  .photo-caption { font-size: 11px; color: var(--gray-600); text-align: center; padding: 3px 4px; background: white; border-top: 1px solid var(--gray-100); }
+
+  .add-btn { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; padding: 10px; font-size: 14px; font-weight: 500; color: var(--teal); background: var(--teal-light); border: 1px solid #9FE1CB; border-radius: var(--radius-sm); cursor: pointer; font-family: inherit; transition: opacity 0.15s; }
+  .add-btn:active { opacity: 0.7; }
+
+  .overall-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .overall-opt { padding: 14px 10px; border-radius: var(--radius-sm); border: 2px solid var(--gray-200); background: white; cursor: pointer; text-align: center; transition: all 0.15s; }
+  .overall-opt .ov-icon { font-size: 22px; margin-bottom: 4px; }
+  .overall-opt .ov-label { font-size: 13px; font-weight: 600; color: var(--gray-600); }
+  .overall-opt .ov-sub { font-size: 11px; color: var(--gray-400); margin-top: 2px; }
+  .overall-opt.sel-excellent { border-color: #639922; background: var(--green-light); }
+  .overall-opt.sel-excellent .ov-label { color: var(--green); }
+  .overall-opt.sel-good { border-color: #378ADD; background: var(--blue-light); }
+  .overall-opt.sel-good .ov-label { color: var(--blue); }
+  .overall-opt.sel-attention { border-color: #BA7517; background: var(--amber-light); }
+  .overall-opt.sel-attention .ov-label { color: var(--amber); }
+  .overall-opt.sel-urgent { border-color: #E24B4A; background: var(--red-light); }
+  .overall-opt.sel-urgent .ov-label { color: var(--red); }
+
+  .inline-nav { display: flex; gap: 10px; margin-top: 20px; margin-bottom: 32px; }
+  .btn-back { flex: 0 0 auto; padding: 14px 20px; border: 1px solid var(--gray-200); border-radius: var(--radius-sm); background: white; color: var(--gray-600); font-size: 16px; font-weight: 500; cursor: pointer; font-family: inherit; }
+  .btn-next { flex: 1; padding: 14px; border: none; border-radius: var(--radius-sm); background: var(--teal); color: white; font-size: 16px; font-weight: 600; cursor: pointer; font-family: inherit; }
+  .btn-generate { flex: 1; padding: 14px; border: none; border-radius: var(--radius-sm); background: var(--teal); color: white; font-size: 16px; font-weight: 600; cursor: pointer; font-family: inherit; }
+
+  .report-view { display: none; padding: 16px; max-width: 600px; margin: 0 auto; padding-bottom: 100px; }
+  .report-box { background: white; border-radius: var(--radius); border: 1px solid var(--gray-100); padding: 16px; font-family: 'Courier New', monospace; font-size: 13px; line-height: 1.7; white-space: pre-wrap; word-break: break-word; color: var(--gray-900); }
+  .report-actions { display: flex; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+  .report-actions button { flex: 1; min-width: 120px; padding: 12px; border-radius: var(--radius-sm); font-size: 14px; font-weight: 600; cursor: pointer; font-family: inherit; border: none; }
+  .btn-copy { background: var(--teal); color: white; }
+  .btn-share { background: var(--blue-light); color: var(--blue); }
+  .btn-reset { background: var(--gray-100); color: var(--gray-600); }
+  .report-photos { margin-top: 16px; }
+  .report-photos h3 { font-size: 13px; font-weight: 600; color: var(--gray-600); margin-bottom: 10px; text-transform: uppercase; letter-spacing: 0.06em; }
+  .report-photo-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .report-photo-item img { width: 100%; border-radius: var(--radius-sm); }
+  .report-photo-item .cap { font-size: 11px; color: var(--gray-600); margin-top: 3px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Amaze Clean</div>
+  <h1 id="headerTitle">Post-Clean Report</h1>
+  <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+</header>
+
+<div class="sections-nav" id="sectionsNav">
+  <div class="nav-pill active" onclick="goTo(0)">Details</div>
+  <div class="nav-pill" onclick="goTo(1)">Condition</div>
+  <div class="nav-pill" onclick="goTo(2)">Rooms</div>
+  <div class="nav-pill" onclick="goTo(3)">Consumables</div>
+  <div class="nav-pill" onclick="goTo(4)">Damage</div>
+  <div class="nav-pill" onclick="goTo(5)">Photos</div>
+  <div class="nav-pill" onclick="goTo(6)">Upsells</div>
+  <div class="nav-pill" onclick="goTo(7)">Notes</div>
+</div>
+
+<div class="content" id="mainContent">
+
+  <!-- SECTION 0: Details -->
+  <div class="section-block active" id="sec-0">
+    <div class="card">
+      <div class="card-title">Property details</div>
+      <div class="field"><label>Property name / address</label><input type="text" id="property" placeholder="e.g. Sunset Apt — 12 Beach Rd, Mindarie"></div>
+      <div class="field"><label>Host name</label><input type="text" id="host" placeholder="e.g. Sarah"></div>
+      <div class="field"><label>Host email (optional)</label><input type="text" id="hostEmail" placeholder="host@email.com"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Clean details</div>
+      <div class="field field-row">
+        <div><label>Date</label><input type="date" id="cleanDate"></div>
+        <div><label>Cleaner(s)</label>
+          <div id="cleanerPills" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:2px;">
+            <button type="button" class="s-pill" onclick="toggleCleaner(this,'Eliana')">Eliana</button>
+            <button type="button" class="s-pill" onclick="toggleCleaner(this,'Gina')">Gina</button>
+            <button type="button" class="s-pill" onclick="toggleCleaner(this,'Alexa')">Alexa</button>
+            <button type="button" class="s-pill" onclick="toggleCleaner(this,'Allison')">Allison</button>
+            <button type="button" class="s-pill" onclick="toggleCleaner(this,'Sithari')">Sithari</button>
+            <button type="button" class="s-pill" onclick="toggleCleaner(this,'Sarah')">Sarah</button>
+          </div>
+        </div>
+      </div>
+      <div class="field field-row">
+        <div><label>Arrived</label><input type="time" id="arrivalTime"></div>
+        <div><label>Departed</label><input type="time" id="departureTime"></div>
+      </div>
+      <div class="field"><label>Next guest check-in</label><input type="date" id="checkIn"></div>
+    </div>
+  </div>
+
+  <div class="inline-nav" id="nav-0"><button class="btn-next" onclick="goNext()">Next →</button></div>
+
+  <!-- SECTION 1: Overall condition -->
+  <div class="section-block" id="sec-1">
+    <div class="card">
+      <div class="card-title">Overall property condition</div>
+      <div class="overall-grid">
+        <div class="overall-opt" onclick="setOverall(this,'Excellent','sel-excellent')">
+          <div class="ov-icon">✓</div>
+          <div class="ov-label">Excellent</div>
+          <div class="ov-sub">All good, guest-ready</div>
+        </div>
+        <div class="overall-opt" onclick="setOverall(this,'Good','sel-good')">
+          <div class="ov-icon">◎</div>
+          <div class="ov-label">Good</div>
+          <div class="ov-sub">Minor notes only</div>
+        </div>
+        <div class="overall-opt" onclick="setOverall(this,'Needs attention','sel-attention')">
+          <div class="ov-icon">!</div>
+          <div class="ov-label">Needs attention</div>
+          <div class="ov-sub">Some follow-up needed</div>
+        </div>
+        <div class="overall-opt" onclick="setOverall(this,'Urgent issue','sel-urgent')">
+          <div class="ov-icon">⚠</div>
+          <div class="ov-label">Urgent issue</div>
+          <div class="ov-sub">Action required ASAP</div>
+        </div>
+      </div>
+      <input type="hidden" id="overallVal">
+    </div>
+  </div>
+
+  <div class="inline-nav" id="nav-1"><button class="btn-back" onclick="goBack()">Back</button><button class="btn-next" onclick="goNext()">Next →</button></div>
+
+  <!-- SECTION 2: Rooms -->
+  <div class="section-block" id="sec-2">
+    <div class="card">
+      <div class="card-title">Room-by-room</div>
+      <div id="roomsContainer"></div>
+    </div>
+  </div>
+
+  <div class="inline-nav" id="nav-2"><button class="btn-back" onclick="goBack()">Back</button><button class="btn-next" onclick="goNext()">Next →</button></div>
+
+  <!-- SECTION 3: Consumables -->
+  <div class="section-block" id="sec-3">
+    <div class="card">
+      <div class="card-title">Consumables</div>
+      <div class="cons-grid" id="consumablesGrid"></div>
+      <div style="margin-top:12px;border-top:1px solid var(--gray-100);padding-top:12px;">
+        <div class="card-title" style="margin-bottom:8px;">Other consumables</div>
+        <textarea id="consumablesOther" placeholder="Note any other consumables checked, topped up, or flagged..." style="width:100%;padding:10px 12px;font-size:14px;border:1px solid var(--gray-200);border-radius:var(--radius-sm);background:var(--gray-50);color:var(--gray-900);font-family:inherit;min-height:72px;resize:vertical;"></textarea>
+      </div>
+    </div>
+  </div>
+
+  <div class="inline-nav" id="nav-3"><button class="btn-back" onclick="goBack()">Back</button><button class="btn-next" onclick="goNext()">Next →</button></div>
+
+  <!-- SECTION 4: Damage -->
+  <div class="section-block" id="sec-4">
+    <div class="card">
+      <div class="card-title">Damage & maintenance flags</div>
+      <div id="damageContainer"></div>
+      <button class="add-btn" onclick="addDamage()">+ Add item</button>
+    </div>
+  </div>
+
+  <div class="inline-nav" id="nav-4"><button class="btn-back" onclick="goBack()">Back</button><button class="btn-next" onclick="goNext()">Next →</button></div>
+
+  <!-- SECTION 5: Photos -->
+  <div class="section-block" id="sec-5">
+    <div class="card">
+      <div class="card-title">Photos</div>
+      <div class="photo-zone" onclick="document.getElementById('photoInput').click()">
+        <div class="icon">📷</div>
+        <p><span>Tap to add photos</span></p>
+        <p>Camera or photo library</p>
+      </div>
+      <input type="file" id="photoInput" accept="image/*" multiple capture="environment" style="display:none" onchange="handlePhotos(event)">
+      <div class="photo-grid" id="photoGrid"></div>
+    </div>
+  </div>
+
+  <div class="inline-nav" id="nav-5"><button class="btn-back" onclick="goBack()">Back</button><button class="btn-next" onclick="goNext()">Next →</button></div>
+
+  <!-- SECTION 6: Upsells -->
+  <div class="section-block" id="sec-6">
+    <div class="card">
+      <div class="card-title">Suggested add-on services</div>
+      <p style="font-size:13px;color:var(--gray-600);margin-bottom:14px;">Tick anything you noticed that could benefit from a deeper clean. These will be included as recommendations in the report.</p>
+      <div id="upsellList"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Other recommendations</div>
+      <div class="field">
+        <textarea id="upsellOther" placeholder="Any other add-on services you'd recommend for this property..."></textarea>
+      </div>
+    </div>
+  </div>
+  <div class="inline-nav" id="nav-6"><button class="btn-back" onclick="goBack()">Back</button><button class="btn-next" onclick="goNext()">Next →</button></div>
+
+  <!-- SECTION 7: Notes -->
+  <div class="section-block" id="sec-7">
+    <div class="card">
+      <div class="card-title">Notes for host</div>
+      <div class="field">
+        <label>Additional notes</label>
+        <textarea id="notes" placeholder="Anything else worth flagging — items left behind, guest behaviour, recommendations, access issues..."></textarea>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Internal notes (not sent to host)</div>
+      <div class="field">
+        <textarea id="internalNotes" placeholder="Staff notes, follow-ups, reminders for next visit..."></textarea>
+      </div>
+    </div>
+  </div>
+  <div class="inline-nav" id="nav-7"><button class="btn-back" onclick="goBack()">Back</button><button class="btn-generate" onclick="generateReport()">Generate report</button></div>
+
+</div><!-- end content -->
+
+<!-- Report view -->
+<div class="report-view" id="reportView">
+  <div class="report-box" id="reportBox"></div>
+  <div class="report-photos" id="reportPhotos"></div>
+  <div class="report-actions">
+    <button class="btn-copy" onclick="copyReport()">Copy text</button>
+    <button class="btn-share" onclick="shareReport()" id="shareBtn" style="display:none">Share</button>
+    <button class="btn-reset" onclick="resetForm()">New report</button>
+  </div>
+</div>
+
+
+
+<script>
+const SECTIONS = ['Details','Condition','Rooms','Consumables','Damage','Photos','Upsells','Notes'];
+const ROOMS = ['Kitchen','Dining area','Living area','Study / office','Theatre room','Master Bedroom','Bedroom 2','Bedroom 3','Bedroom 4','Bedroom 5','Ensuite','Bathroom 1','Bathroom 2','Powder Room 1','Powder Room 2','Laundry','Balcony / outdoor','Entry / hallway'];
+const CONSUMABLES = ['Toilet paper','Paper towels','Hand soap','Dish soap','Dishwasher tabs','Washing powder','Sponge / scrubber','Bin liners','Shampoo','Conditioner','Body wash','Coffee / tea','Sugar','Salt & pepper','Milk (if provided)'];
+const roomStatus = {};
+const photos = [];
+const selectedCleaners = [];
+let overallCondition = '';
+let currentSection = 0;
+
+function toggleCleaner(btn, name) {
+  const idx = selectedCleaners.indexOf(name);
+  if(idx === -1) { selectedCleaners.push(name); btn.className = 's-pill good'; }
+  else { selectedCleaners.splice(idx,1); btn.className = 's-pill'; }
+}
+
+function initRooms() {
+  const c = document.getElementById('roomsContainer');
+  ROOMS.forEach((room, i) => {
+    const id = 'r_' + i;
+    const div = document.createElement('div');
+    div.className = 'room-item';
+    div.innerHTML = `
+      <div class="room-label">${room}</div>
+      <div class="status-pills" id="sp_${i}">
+        <button class="s-pill" onclick="setRoom(${i},'Good','good',this)">Good</button>
+        <button class="s-pill" onclick="setRoom(${i},'Fair','fair',this)">Fair</button>
+        <button class="s-pill" onclick="setRoom(${i},'Needs attention','poor',this)">Needs attention</button>
+        <button class="s-pill" onclick="setRoom(${i},'N/A','na',this)">N/A</button>
+      </div>
+      <textarea class="room-note" id="rn_${i}" placeholder="Notes for ${room.toLowerCase()}..."></textarea>`;
+    c.appendChild(div);
+  });
+}
+
+function setRoom(i, status, cls, btn) {
+  roomStatus[i] = status;
+  document.getElementById('sp_' + i).querySelectorAll('.s-pill').forEach(b => b.className = 's-pill');
+  btn.className = 's-pill ' + cls;
+}
+
+function initConsumables() {
+  const g = document.getElementById('consumablesGrid');
+  CONSUMABLES.forEach((c, i) => {
+    const div = document.createElement('div');
+    div.className = 'cons-item';
+    div.innerHTML = `<label>${c}</label>
+      <select id="con_${i}">
+        <option value="ok">✓ Stocked</option>
+        <option value="low">⚠ Running low</option>
+        <option value="out">↑ Topped up</option>
+        <option value="na">— N/A</option>
+      </select>`;
+    g.appendChild(div);
+  });
+}
+
+const UPSELLS = [
+  'Window cleaning (interior)',
+  'Window cleaning (exterior)',
+  'Wall spot cleaning',
+  'Full wall wash-down',
+  'Air con filter cleaning',
+  'Oven deep clean',
+  'Rangehood & filter clean',
+  'Fridge deep clean',
+  'Dishwasher deep clean',
+  'Grout & tile scrub',
+  'Balcony / outdoor scrub',
+  'Blind & shutter wipe-down',
+  'Ceiling fan cleaning',
+  'Light fitting cleaning',
+  'Mattress vacuuming',
+  'Upholstery cleaning',
+  'Garage / carport clean',
+  'Staircase / ballustrading clean',
+];
+const selectedUpsells = [];
+
+function initUpsells() {
+  const c = document.getElementById('upsellList');
+  UPSELLS.forEach((u, i) => {
+    const div = document.createElement('div');
+    div.style.cssText = 'display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--gray-100);';
+    div.innerHTML = `
+      <button type="button" id="up_${i}" onclick="toggleUpsell(${i},this)" style="width:24px;height:24px;border-radius:6px;border:1.5px solid var(--gray-200);background:white;cursor:pointer;font-size:14px;flex-shrink:0;display:flex;align-items:center;justify-content:center;"></button>
+      <span style="font-size:14px;color:var(--gray-900);">${u}</span>`;
+    c.appendChild(div);
+  });
+}
+
+let dmgCount = 0;
+function addDamage() {
+  const c = document.getElementById('damageContainer');
+  const id = 'dmg_' + dmgCount++;
+  const div = document.createElement('div');
+  div.className = 'damage-item';
+  div.id = id;
+  div.innerHTML = `
+    <button class="remove-x" onclick="document.getElementById('${id}').remove()">×</button>
+    <div class="field"><label>Location / item</label><input type="text" placeholder="e.g. Bedroom 1 – bedside lamp"></div>
+    <div class="field"><label>Description</label><input type="text" placeholder="e.g. Base cracked, still works"></div>
+    <div class="field"><label>Severity</label>
+      <select>
+        <option value="Minor">Minor — informational</option>
+        <option value="Moderate">Moderate — needs repair</option>
+        <option value="Urgent">Urgent — do not rent</option>
+      </select>
+    </div>`;
+  c.appendChild(div);
+}
+
+function setOverall(el, val, cls) {
+  overallCondition = val;
+  document.getElementById('overallVal').value = val;
+  document.querySelectorAll('.overall-opt').forEach(o => o.className = 'overall-opt');
+  el.className = 'overall-opt ' + cls;
+}
+
+function handlePhotos(e) {
+  const files = Array.from(e.target.files);
+  files.forEach(file => {
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      photos.push({ src: ev.target.result, name: file.name });
+      renderPhotoGrid();
+    };
+    reader.readAsDataURL(file);
+  });
+  e.target.value = '';
+}
+
+function renderPhotoGrid() {
+  const g = document.getElementById('photoGrid');
+  g.innerHTML = '';
+  photos.forEach((p, i) => {
+    const div = document.createElement('div');
+    div.className = 'photo-thumb';
+    div.innerHTML = `<img src="${p.src}"><button class="del-photo" onclick="removePhoto(${i})">×</button>
+      <div class="photo-caption">${i+1}</div>`;
+    g.appendChild(div);
+  });
+}
+
+function removePhoto(i) {
+  photos.splice(i, 1);
+  renderPhotoGrid();
+}
+
+function goTo(n) {
+  document.querySelectorAll('.section-block').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-pill').forEach((p, i) => p.classList.toggle('active', i === n));
+  const sec = document.getElementById('sec-' + n);
+  if(sec) sec.classList.add('active');
+  currentSection = n;
+  updateNav();
+  window.scrollTo(0, 0);
+}
+
+function goNext() {
+  if(currentSection < SECTIONS.length - 1) { goTo(currentSection + 1); }
+  else { generateReport(); }
+}
+
+function goBack() {
+  if(currentSection > 0) goTo(currentSection - 1);
+}
+
+function updateNav() {
+  document.getElementById('progressFill').style.width = ((currentSection + 1) / SECTIONS.length * 100) + '%';
+  document.getElementById('headerTitle').textContent = SECTIONS[currentSection] || 'Post-Clean Report';
+}
+
+function fmtDate(d) {
+  if(!d) return '—';
+  const dt = new Date(d + 'T00:00:00');
+  return dt.toLocaleDateString('en-AU', {weekday:'long', day:'numeric', month:'long', year:'numeric'});
+}
+
+function fmtTime(t) {
+  if(!t) return '—';
+  const [h,m] = t.split(':');
+  const hr = parseInt(h);
+  return `${hr > 12 ? hr-12 : hr === 0 ? 12 : hr}:${m}${hr >= 12 ? 'pm' : 'am'}`;
+}
+
+function generateReport() {
+  const property = document.getElementById('property').value || 'Property not specified';
+  const host = document.getElementById('host').value || 'Host';
+  const cleanDate = fmtDate(document.getElementById('cleanDate').value);
+  const arrival = fmtTime(document.getElementById('arrivalTime').value);
+  const departure = fmtTime(document.getElementById('departureTime').value);
+  const cleaner = selectedCleaners.length ? selectedCleaners.join(', ') : 'Amaze Clean';
+  const checkIn = fmtDate(document.getElementById('checkIn').value);
+  const notes = document.getElementById('notes').value;
+  const overall = overallCondition || 'Not rated';
+
+  let r = '';
+  r += `AMAZE CLEAN — POST-CLEAN REPORT\n`;
+  r += `${'─'.repeat(38)}\n`;
+  r += `Property:      ${property}\n`;
+  r += `Host:          ${host}\n`;
+  r += `Date:          ${cleanDate}\n`;
+  r += `Time:          ${arrival} – ${departure}\n`;
+  r += `Cleaned by:    ${cleaner}\n`;
+  r += `Next check-in: ${checkIn}\n`;
+  r += `${'─'.repeat(38)}\n\n`;
+
+  r += `OVERALL: ${overall.toUpperCase()}\n\n`;
+
+  r += `ROOMS\n${'─'.repeat(38)}\n`;
+  let anyRoom = false;
+  ROOMS.forEach((room, i) => {
+    const status = roomStatus[i];
+    const note = document.getElementById('rn_' + i)?.value;
+    if(status && status !== 'N/A') {
+      anyRoom = true;
+      r += `${room}: ${status}\n`;
+      if(note) r += `  ↳ ${note}\n`;
+    }
+  });
+  if(!anyRoom) r += `No rooms recorded.\n`;
+
+  r += `\nCONSUMABLES\n${'─'.repeat(38)}\n`;
+  const stocked = [], low = [], topped = [];
+  CONSUMABLES.forEach((c, i) => {
+    const v = document.getElementById('con_' + i)?.value;
+    if(v === 'ok') stocked.push(c);
+    else if(v === 'low') low.push(c);
+    else if(v === 'out') topped.push(c);
+  });
+  if(stocked.length) r += `Stocked:      ${stocked.join(', ')}\n`;
+  if(topped.length) r += `Topped up:    ${topped.join(', ')}\n`;
+  if(low.length) r += `Running low:  ${low.join(', ')}\n`;
+  const otherCons = document.getElementById('consumablesOther')?.value;
+  if(otherCons) r += `Other:        ${otherCons}\n`;
+
+  const dmgItems = document.querySelectorAll('.damage-item');
+  if(dmgItems.length) {
+    r += `\nDAMAGE / FLAGS\n${'─'.repeat(38)}\n`;
+    dmgItems.forEach((d, i) => {
+      const inputs = d.querySelectorAll('input');
+      const sel = d.querySelector('select');
+      const loc = inputs[0]?.value || '—';
+      const desc = inputs[1]?.value || '—';
+      const sev = sel?.value || '';
+      r += `${i+1}. [${sev}] ${loc} — ${desc}\n`;
+    });
+  }
+
+  if(photos.length) {
+    r += `\nPHOTOS\n${'─'.repeat(38)}\n`;
+    r += `${photos.length} photo(s) attached — see below.\n`;
+  }
+
+  if(notes) {
+    r += `\nNOTES\n${'─'.repeat(38)}\n${notes}\n`;
+  }
+
+  if(selectedUpsells.length || document.getElementById('upsellOther')?.value) {
+    r += `\nSUGGESTED ADD-ON SERVICES\n${'─'.repeat(38)}\n`;
+    r += `The following deeper cleaning tasks were noted as recommended for this property:\n`;
+    selectedUpsells.forEach((u, i) => r += `  ${i+1}. ${u}\n`);
+    const uOther = document.getElementById('upsellOther')?.value;
+    if(uOther) r += `  Other: ${uOther}\n`;
+    r += `\nPlease get in touch with Amaze Clean to book any of the above.\n`;
+  }
+
+  r += `\n${'─'.repeat(38)}\nAmaze Clean | Mindarie, Perth WA\n`;
+
+  document.getElementById('reportBox').textContent = r;
+
+  const rp = document.getElementById('reportPhotos');
+  rp.innerHTML = '';
+  if(photos.length) {
+    rp.innerHTML = '<h3>Photos</h3><div class="report-photo-grid" id="rpGrid"></div>';
+    const grid = document.getElementById('rpGrid');
+    photos.forEach((p, i) => {
+      const div = document.createElement('div');
+      div.className = 'report-photo-item';
+      div.innerHTML = `<img src="${p.src}"><div class="cap">Photo ${i+1}</div>`;
+      grid.appendChild(div);
+    });
+  }
+
+  document.getElementById('mainContent').style.display = 'none';
+  document.getElementById('sectionsNav').style.display = 'none';
+  document.getElementById('reportView').style.display = 'block';
+  document.getElementById('headerTitle').textContent = 'Report ready';
+
+  if(navigator.share) document.getElementById('shareBtn').style.display = 'block';
+  window.scrollTo(0,0);
+}
+
+function copyReport() {
+  const text = document.getElementById('reportBox').textContent;
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = document.querySelector('.btn-copy');
+    btn.textContent = 'Copied!';
+    setTimeout(() => btn.textContent = 'Copy text', 2000);
+  });
+}
+
+async function shareReport() {
+  const text = document.getElementById('reportBox').textContent;
+  try {
+    await navigator.share({ title: 'Amaze Clean Report', text });
+  } catch(e) {}
+}
+
+function resetForm() {
+  if(!confirm('Start a new report? This will clear everything.')) return;
+  location.reload();
+}
+
+const today = new Date().toISOString().split('T')[0];
+document.getElementById('cleanDate').value = today;
+initRooms();
+initConsumables();
+initUpsells();
+updateNav();
+</script>
+</body>
+</html>
